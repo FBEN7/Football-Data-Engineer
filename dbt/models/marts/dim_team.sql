@@ -1,5 +1,4 @@
--- M5 · TODO: One row per club, from the seed, with Transfermarkt's official name.
--- Columns and tests: see the .yml file in this folder. Replace this whole query.
+-- M5: One row per club, from the seed, with Transfermarkt's official name.
 select
     tc.canonical_name::varchar as team_key,
     tc.statsbomb_team_id::integer as statsbomb_team_id,

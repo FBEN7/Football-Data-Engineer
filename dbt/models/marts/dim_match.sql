@@ -1,5 +1,4 @@
--- M5 · TODO: One row per Leverkusen match. Implied probabilities: 1/odds, normalised to sum to 1.
--- Columns and tests: see the .yml file in this folder. Replace this whole query.
+-- M5: One row per Leverkusen match. Implied probabilities: 1/odds, normalised to sum to 1.
 select
     mc.statsbomb_match_id::bigint as match_key,
     mc.transfermarkt_game_id::bigint as transfermarkt_game_id,
