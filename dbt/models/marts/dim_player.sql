@@ -1,5 +1,4 @@
--- M5 · TODO: One row per linked player. Age on var('season_start') in whole years; market value = latest valuation on or before that date.
--- Columns and tests: see the .yml file in this folder. Replace this whole query.
+-- M5: One row per linked player. Age on var('season_start') in whole years; market value = latest valuation on or before that date.
 with valuations as (
     select
         player_id,

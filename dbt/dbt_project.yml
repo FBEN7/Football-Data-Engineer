@@ -32,6 +32,10 @@ models:
       football_data:
         +enabled: true
     intermediate:
+      # Tables, not views: the crosswalks are small, tested reference data reused by every
+      # mart. (A UNION ALL over the match crosswalk as a view returned wrong rows with
+      # DuckDB 2.0.1's common_subplan optimiser; tables avoid it.)
+      +materialized: table
       matches:
         +enabled: true
       players:

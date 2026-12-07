@@ -1,5 +1,4 @@
--- M1 · TODO: All valuations (every date) of the players in stg_transfermarkt__players.
--- Columns and tests: see the .yml file in this folder. Replace this whole query.
+-- M1: All valuations (every date) of the players in stg_transfermarkt__players.
 -- M1: all valuations for players present in the season.
 select
     v.player_id::bigint as player_id,

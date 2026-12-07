@@ -1,5 +1,4 @@
--- M1 · TODO: Every lake column is text. Dates are dd/mm/yyyy (DuckDB: strptime). Choose a unique match_key. Beware: 'AS' is a SQL keyword, quote it.
--- Columns and tests: see the .yml file in this folder. Replace this whole query.
+-- M1: Every lake column is text. Dates are dd/mm/yyyy (DuckDB: strptime). Choose a unique match_key. Beware: 'AS' is a SQL keyword, quote it.
 select
     strptime("Date", '%d/%m/%Y')::date::varchar
         || '-' || replace(trim("HomeTeam"), ' ', '-') as match_key,

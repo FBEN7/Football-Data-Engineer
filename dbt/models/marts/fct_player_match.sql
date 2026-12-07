@@ -1,5 +1,4 @@
--- M5 · TODO: One row per player who PLAYED. Minutes, goals, assists, cards from Transfermarkt; shots, xG, npxG, passes from StatsBomb events (periods 1-4).
--- Columns and tests: see the .yml file in this folder. Replace this whole query.
+-- M5: One row per player who PLAYED. Minutes, goals, assists, cards from Transfermarkt; shots, xG, npxG, passes from StatsBomb events (periods 1-4).
 with appearance_stats as (
     select
         mc.statsbomb_match_id,

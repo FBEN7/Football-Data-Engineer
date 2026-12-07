@@ -25,35 +25,49 @@ team_shots as (
         shots_statsbomb = shots_football_data
     from {{ ref('fct_team_match') }}
 ),
+-- fct_player_match.player_key is the Transfermarkt id: StatsBomb rows must be joined through
+-- dim_player.statsbomb_player_id, never on player_key directly.
+statsbomb_goals as (
+    select match_id, player_id, count(*) filter (where is_goal) as goals
+    from {{ ref('stg_statsbomb__shots') }}
+    group by match_id, player_id
+),
+statsbomb_cards as (
+    -- Cards appear on 'Foul Committed' and on 'Bad Behaviour' (dissent, time-wasting...).
+    select match_id, player_id, count(*) as cards
+    from {{ ref('stg_statsbomb__events') }}
+    where coalesce(payload ->> '$.foul_committed.card.name',
+                   payload ->> '$.bad_behaviour.card.name') is not null
+      and period < 5
+    group by match_id, player_id
+),
 player_goals as (
     select
         'player_goals'::varchar,
         f.match_key,
         cast(f.player_key as varchar),
-        cast(count(case when s.payload ->> '$.shot.outcome.name' = 'Goal' then 1 end) as varchar),
+        cast(coalesce(g.goals, 0) as varchar),
         cast(f.goals as varchar),
         null::varchar,
-        count(case when s.payload ->> '$.shot.outcome.name' = 'Goal' then 1 end) = f.goals
+        coalesce(g.goals, 0) = f.goals
     from {{ ref('fct_player_match') }} f
-    left join {{ ref('stg_statsbomb__shots') }} s
-      on s.match_id = f.match_key and s.player_id = f.player_key
-    group by f.match_key, f.player_key, f.goals
+    inner join {{ ref('dim_player') }} p on p.player_key = f.player_key
+    left join statsbomb_goals g
+      on g.match_id = f.match_key and g.player_id = p.statsbomb_player_id
 ),
 player_cards as (
     select
         'player_cards'::varchar,
         f.match_key,
         cast(f.player_key as varchar),
-        cast(count(case when e.payload ->> '$.foul_committed.card.name' is not null then 1 end) as varchar),
+        cast(coalesce(c.cards, 0) as varchar),
         cast(f.yellow_cards + f.red_cards as varchar),
         null::varchar,
-        count(case when e.payload ->> '$.foul_committed.card.name' is not null then 1 end)
-            = f.yellow_cards + f.red_cards
+        coalesce(c.cards, 0) = f.yellow_cards + f.red_cards
     from {{ ref('fct_player_match') }} f
-    left join {{ ref('stg_statsbomb__events') }} e
-      on e.match_id = f.match_key and e.player_id = f.player_key
-     and e.payload ->> '$.foul_committed.card.name' is not null
-    group by f.match_key, f.player_key, f.yellow_cards, f.red_cards
+    inner join {{ ref('dim_player') }} p on p.player_key = f.player_key
+    left join statsbomb_cards c
+      on c.match_id = f.match_key and c.player_id = p.statsbomb_player_id
 )
 select * from match_scores
 union all
